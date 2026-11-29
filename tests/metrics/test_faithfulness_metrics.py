@@ -3,6 +3,7 @@ from typing import Union
 import pytest
 from pytest_lazyfixture import lazy_fixture
 import numpy as np
+import torch
 
 from quantus.functions.explanation_func import explain
 from quantus.functions.perturb_func import (
@@ -293,6 +294,28 @@ def test_faithfulness_correlation(
     )[0]
 
     assert np.all(((scores >= expected["min"]) & (scores <= expected["max"]))), "Test failed."
+
+
+@pytest.mark.faithfulness
+def test_faithfulness_correlation_tabular():
+    inputs = np.array([[1, 2, 3, 4], [4, 3, 2, 1]], dtype=np.float64)
+    model = torch.nn.Linear(4, 1, bias=False).eval()
+    with torch.no_grad():
+        model.weight.fill_(1)
+    metric = FaithfulnessCorrelation(
+        subset_size=1,
+        nr_runs=10,
+        normalise=False,
+        return_aggregate=False,
+        disable_warnings=True,
+    )
+    scores = metric(
+        model=model,
+        x_batch=inputs,
+        y_batch=np.array([0, 0]),
+        a_batch=inputs,
+    )
+    np.testing.assert_allclose(scores, [1, 1])
 
 
 @pytest.mark.faithfulness
