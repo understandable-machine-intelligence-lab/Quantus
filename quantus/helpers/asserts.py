@@ -271,7 +271,7 @@ def assert_value_smaller_than_input_size(
     x: np.ndarray, value: int, value_name: str
 ) -> None:
     """
-    Checks if value is smaller than input size, assumes batch and channel first dimension.
+    Check the number of tabular features or the spatial size of channel-first inputs.
 
     Parameters
     ----------
@@ -286,16 +286,10 @@ def assert_value_smaller_than_input_size(
     -------
     None
     """
-    if len(x.shape) == 2:
-        if value >= np.prod(x.shape[1:]):
-            raise ValueError(
-                f"'{value_name}' must be smaller than input size."
-                f" [{value} >= {np.prod(x.shape[1:])}]"
-            )
-    if value >= np.prod(x.shape[2:]):
+    input_size = np.prod(x.shape[1:] if x.ndim == 2 else x.shape[2:])
+    if value >= input_size:
         raise ValueError(
-            f"'{value_name}' must be smaller than input size."
-            f" [{value} >= {np.prod(x.shape[2:])}]"
+            f"'{value_name}' must be smaller than input size. [{value} >= {input_size}]"
         )
 
 
