@@ -400,3 +400,11 @@ def test_normalise_by_average_second_moment_estimate(
 ):
     out = normalise_by_average_second_moment_estimate(a=data, **params)
     assert np.all(out == expected), f"Test failed. (expected: {expected}, is: {out})"
+
+
+@pytest.mark.normalise_func
+def test_normalise_by_max_with_zero_row():
+    data = np.array([[0.0, 0.0], [-2.0, 1.0]])
+    expected = np.array([[0.0, 0.0], [-1.0, 0.5]])
+
+    np.testing.assert_array_equal(normalise_by_max(data, normalise_axes=[1]), expected)
