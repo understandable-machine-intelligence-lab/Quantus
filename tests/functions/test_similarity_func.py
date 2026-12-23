@@ -302,3 +302,16 @@ def test_squared_difference(data: np.ndarray, params: dict, expected: Union[int,
     except ValueError:
         pass
 
+
+
+@pytest.mark.similar_func
+@pytest.mark.filterwarnings("ignore:An input array is constant")
+@pytest.mark.parametrize("constant_row", [0, 1, 2])
+def test_correlation_spearman_batched_constant_row(constant_row):
+    a = np.array([[1, 2, 3], [3, 2, 1], [1, 2, 3]])
+    b = np.array([[1, 2, 3], [1, 2, 3], [1, 2, 3]])
+    a[constant_row] = 0
+    expected = np.array([1.0, -1.0, 1.0])
+    expected[constant_row] = np.nan
+
+    np.testing.assert_allclose(correlation_spearman(a, b, batched=True), expected)
